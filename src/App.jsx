@@ -1,20 +1,25 @@
-import { useState } from "react";
+import { useState, useReducer } from "react";
 
-// const todo = [];
 function Input() {
   const [task, setTask] = useState("");
-  const [todo, setTodos] = useState([]);
-  /* ----------------handle Input ------------*/
+  const [todos, dispatch] = useReducer(reducerFunction, []);
+
   function handleSubmit(e) {
     e.preventDefault();
-    if (task.trim() === "") return;
-    setTodos((prev) => [...prev, { id: Date.now(), text: task }]);
-    console.log(todo);
-    setTask("  ");
+    dispatch({
+      type: "submit",
+      text: task,
+      id: Date.now(),
+    });
+    setTask("");
   }
-  /* -----------------Handle the button----------*/
+  /* -----------------Handle the remove button----------*/
+
   function handleRemove(id) {
-    setTodos(todo.filter((todo) => id !== todo.id));
+    dispatch({
+      type: "remove-list",
+      taskId: id,
+    });
   }
   /* -----------------display the UI ------------*/
   return (
@@ -28,7 +33,7 @@ function Input() {
         <button type="submit">Add</button>
       </form>
       <ol>
-        {todo.map((todo) => (
+        {todos.map((todo) => (
           <li key={todo.id}>
             {todo.text}
             <button onClick={() => handleRemove(todo.id)}>Remove</button>
@@ -38,11 +43,21 @@ function Input() {
     </>
   );
 }
+/*-----------------The ReducerFunction -------------------------*/
+function reducerFunction(todos, action) {
+  if (action.type === "remove-list") {
+    console.log("reducer Function clicked");
+    return todos.filter((todo) => todo.id !== action.taskId);
+  } else if (action.type === "submit") {
+    if (action.text.trim)
+      return [...todos, { id: action.id, text: action.text }];
+  }
+}
 // -----------------Export  the app -------------
 export default function App() {
   return (
     <>
-      <h1>Todo list</h1>
+      <h1>RRe</h1>
       <Input />
     </>
   );
